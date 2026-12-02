@@ -1,0 +1,10 @@
+packages:
+  - .
+
+# pnpm 11+
+allowBuilds:
+  esbuild: true
+
+# pnpm 9/10
+onlyBuiltDependencies:
+  - esbuild

@@ -1,0 +1,26 @@
+{
+  "name": "sweepermine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "sandcastle": "tsx .sandcastle/main.ts",
+    "sandcastle:interactive": "tsx .sandcastle/interactive.ts",
+    "sandcastle:test": "tsx .sandcastle/test.ts",
+    "prepare": "husky"
+  },
+  "packageManager": "pnpm@11.1.2",
+  "devDependencies": {
+    "@ai-hero/sandcastle": "^0.16.1",
+    "@types/node": "^26.6.11",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
