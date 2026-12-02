@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
     "typecheck": "tsc",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
@@ -15,12 +17,18 @@
   "packageManager": "pnpm@11.1.2",
   "devDependencies": {
     "@ai-hero/sandcastle": "^0.16.1",
+    "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
+    "@types/supertest": "^7.2.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
     "prettier": "^3.10.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }
