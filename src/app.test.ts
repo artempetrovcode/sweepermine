@@ -9,3 +9,11 @@ describe("GET /", () => {
     expect(res.text).toBe("home");
   });
 });
+
+describe("GET /hi", () => {
+  it("responds with Hello world", async () => {
+    const res = await request(createApp()).get("/hi");
+    expect(res.status).toBe(200);
+    expect(res.text).toBe("Hello world");
+  });
+});

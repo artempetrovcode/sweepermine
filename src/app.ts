@@ -7,5 +7,9 @@ export function createApp() {
     res.send("home");
   });
 
+  app.get("/hi", (_req, res) => {
+    res.send("Hello world");
+  });
+
   return app;
 }
