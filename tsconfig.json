@@ -2,7 +2,7 @@
   "include": ["**/*.ts", ".sandcastle/**/*.ts"],
   "exclude": ["node_modules", "dist"],
   "compilerOptions": {
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "target": "ES2022",
     "module": "ES2022",
