@@ -9,6 +9,7 @@
     "moduleResolution": "bundler",
     "esModuleInterop": true,
     "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
     "noEmit": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
