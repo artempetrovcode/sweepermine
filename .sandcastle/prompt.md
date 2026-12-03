@@ -36,10 +36,13 @@ Complete the task.
 
 # FEEDBACK LOOPS
 
-Before committing, run the feedback loops:
+Before committing, run the feedback loops (each takes about a second):
 
-- `pnpm run test` to run the tests
-- `pnpm run typecheck` to run the type checker
+- `pnpm run typecheck` to type-check everything: the server (`src/`), the frontends (`frontends/`), and `.sandcastle/`
+- `pnpm run test` to run the Vitest tests (`src/**/*.test.ts`)
+- `pnpm run build` if you touched `frontends/` or `vite.config.ts`: it builds every frontend app the way the GitHub Pages deploy does, which catches broken HTML entries and imports that the type checker misses
+
+All must pass. The pre-commit hook formats staged files with Prettier and re-runs typecheck and tests, so a failing loop will block the commit.
 
 # COMMIT
 
