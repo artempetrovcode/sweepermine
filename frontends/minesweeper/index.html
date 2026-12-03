@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minesweeper</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        display: flex;
+        justify-content: center;
+        padding: 2rem 1rem;
+        background: #f0f0f0;
+      }
+      #app {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      .board {
+        display: grid;
+        gap: 1px;
+        background: #999;
+        border: 2px solid #999;
+      }
+      .cell {
+        width: 24px;
+        height: 24px;
+        border: none;
+        padding: 0;
+        font-size: 13px;
+        font-weight: bold;
+        line-height: 24px;
+        text-align: center;
+        cursor: pointer;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      .cell.unopened {
+        background: #c0c0c0;
+        border: 2px outset #ddd;
+        width: 24px;
+        height: 24px;
+      }
+      .cell.unopened:hover {
+        background: #d0d0d0;
+      }
+      .cell.open {
+        background: #e0e0e0;
+        cursor: default;
+      }
+      .cell.flagged {
+        background: #c0c0c0;
+        border: 2px outset #ddd;
+      }
+      .cell.mine {
+        background: #e0e0e0;
+      }
+      .cell.mine-opened {
+        background: #ff4444;
+      }
+      .cell.wrong-flag {
+        background: #e0e0e0;
+      }
+      .count-1 {
+        color: #0000ff;
+      }
+      .count-2 {
+        color: #008000;
+      }
+      .count-3 {
+        color: #ff0000;
+      }
+      .count-4 {
+        color: #000080;
+      }
+      .count-5 {
+        color: #800000;
+      }
+      .count-6 {
+        color: #008080;
+      }
+      .count-7 {
+        color: #000000;
+      }
+      .count-8 {
+        color: #808080;
+      }
+      .status-bar {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: 1rem;
+        font-family: monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

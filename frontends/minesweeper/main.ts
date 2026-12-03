@@ -1,0 +1,77 @@
+import {
+  createGame,
+  openCell,
+  getCellView,
+  BEGINNER,
+  type Game,
+} from "./game.js";
+
+const app = document.querySelector<HTMLDivElement>("#app")!;
+
+const random = (max: number) => Math.floor(Math.random() * max);
+
+let game: Game = createGame(BEGINNER, random);
+
+function render() {
+  app.innerHTML = "";
+
+  const title = document.createElement("h1");
+  title.textContent = "Minesweeper";
+  app.appendChild(title);
+
+  const board = document.createElement("div");
+  board.className = "board";
+  board.style.gridTemplateColumns = `repeat(${game.difficulty.cols}, 24px)`;
+
+  board.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  for (let r = 0; r < game.difficulty.rows; r++) {
+    for (let c = 0; c < game.difficulty.cols; c++) {
+      const view = getCellView(game, r, c);
+      const btn = document.createElement("button");
+      btn.className = "cell";
+      btn.dataset.row = String(r);
+      btn.dataset.col = String(c);
+
+      switch (view.kind) {
+        case "unopened":
+          btn.classList.add("unopened");
+          break;
+        case "flagged":
+          btn.classList.add("flagged");
+          btn.textContent = "\u{1F6A9}";
+          break;
+        case "open":
+          btn.classList.add("open");
+          if (view.adjacentMines > 0) {
+            btn.textContent = String(view.adjacentMines);
+            btn.classList.add(`count-${view.adjacentMines}`);
+          }
+          break;
+        case "mine":
+          btn.classList.add("mine");
+          btn.textContent = "\u{1F4A3}";
+          break;
+        case "mine-opened":
+          btn.classList.add("mine-opened");
+          btn.textContent = "\u{1F4A3}";
+          break;
+        case "wrong-flag":
+          btn.classList.add("wrong-flag");
+          btn.textContent = "✗";
+          break;
+      }
+
+      btn.addEventListener("click", () => {
+        game = openCell(game, r, c);
+        render();
+      });
+
+      board.appendChild(btn);
+    }
+  }
+
+  app.appendChild(board);
+}
+
+render();
