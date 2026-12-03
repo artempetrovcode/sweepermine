@@ -349,9 +349,108 @@ describe("getCellView", () => {
   });
 });
 
+describe("flags", () => {
+  test("toggling a flag on an unopened cell marks it flagged", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const flagged = toggleFlag(game, 0, 0);
+    expect(flagged.cells[0][0].flagged).toBe(true);
+    expect(flagged.flagCount).toBe(1);
+  });
+
+  test("toggling a flag twice removes it", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const flagged = toggleFlag(game, 0, 0);
+    const unflagged = toggleFlag(flagged, 0, 0);
+    expect(unflagged.cells[0][0].flagged).toBe(false);
+    expect(unflagged.flagCount).toBe(0);
+  });
+
+  test("toggling a flag on an open cell does nothing", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const opened = openCell(game, 0, 0);
+    const result = toggleFlag(opened, 0, 0);
+    expect(result).toBe(opened);
+  });
+
+  test("toggling a flag when not started does nothing", () => {
+    const game = createGame(BEGINNER, seededRandom(42));
+    const result = toggleFlag(game, 0, 0);
+    expect(result).toBe(game);
+  });
+
+  test("toggling a flag when won does nothing", () => {
+    // 3x3 grid with mine at (2,2), open all safe cells to win
+    const game = makeFixedGame([[2, 2]], 3, 3);
+    let state = openCell(game, 0, 0);
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (r === 2 && c === 2) continue;
+        state = openCell(state, r, c);
+      }
+    }
+    expect(state.status).toBe("won");
+    const result = toggleFlag(state, 2, 2);
+    expect(result).toBe(state);
+  });
+
+  test("toggling a flag when lost does nothing", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const lost = openCell(game, 1, 1);
+    expect(lost.status).toBe("lost");
+    const result = toggleFlag(lost, 0, 0);
+    expect(result).toBe(lost);
+  });
+
+  test("left-clicking a flagged cell does nothing", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const flagged = toggleFlag(game, 0, 0);
+    const result = openCell(flagged, 0, 0);
+    expect(result).toBe(flagged);
+  });
+
+  test("flood open skips flagged cells", () => {
+    // 5x5 grid, mine at (1,1). Flag (0,2) which is a zero cell.
+    // Opening (0,4) should flood but skip (0,2).
+    const game = makeFixedGame([[1, 1]], 5, 5);
+    const flagged = toggleFlag(game, 0, 2);
+    const opened = openCell(flagged, 0, 4);
+    expect(opened.cells[0][2].opened).toBe(false);
+    expect(opened.cells[0][2].flagged).toBe(true);
+    // Other cells in the region should still open
+    expect(opened.cells[0][3].opened).toBe(true);
+    expect(opened.cells[0][4].opened).toBe(true);
+  });
+
+  test("getCellView returns flagged for a flagged cell", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const flagged = toggleFlag(game, 0, 0);
+    expect(getCellView(flagged, 0, 0)).toEqual({ kind: "flagged" });
+  });
+});
+
 describe("remainingMines", () => {
   test("starts at the mine count", () => {
     const game = createGame(BEGINNER, seededRandom(42));
     expect(remainingMines(game)).toBe(10);
+  });
+
+  test("decreases when a flag is placed", () => {
+    const game = makeFixedGame(
+      [
+        [0, 0],
+        [1, 1],
+      ],
+      3,
+      3
+    );
+    const flagged = toggleFlag(game, 0, 0);
+    expect(remainingMines(flagged)).toBe(1);
+  });
+
+  test("can go negative when over-flagging", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    let state = toggleFlag(game, 0, 0);
+    state = toggleFlag(state, 0, 1);
+    expect(remainingMines(state)).toBe(-1);
   });
 });

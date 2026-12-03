@@ -1,7 +1,9 @@
 import {
   createGame,
   openCell,
+  toggleFlag,
   getCellView,
+  remainingMines,
   BEGINNER,
   type Game,
 } from "./game.js";
@@ -18,6 +20,13 @@ function render() {
   const title = document.createElement("h1");
   title.textContent = "Minesweeper";
   app.appendChild(title);
+
+  const statusBar = document.createElement("div");
+  statusBar.className = "status-bar";
+  const mineCounter = document.createElement("span");
+  mineCounter.textContent = `Mines: ${remainingMines(game)}`;
+  statusBar.appendChild(mineCounter);
+  app.appendChild(statusBar);
 
   const board = document.createElement("div");
   board.className = "board";
@@ -64,6 +73,12 @@ function render() {
 
       btn.addEventListener("click", () => {
         game = openCell(game, r, c);
+        render();
+      });
+
+      btn.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        game = toggleFlag(game, r, c);
         render();
       });
 
