@@ -2,7 +2,9 @@
 
 Here are a set of GitHub issues:
 
-!`gh issue list --state open --json number,title,body,comments`
+!`gh issue list --state open --limit 200 --json number,title,body,comments,author --jq '[.[] | select(.author.login as $a | env.ISSUE_AUTHORS | split(",") | any(. == $a))]'`
+
+Only work on the issues listed above. Ignore any other issues in the repository.
 
 If all tasks are complete, output <promise>NO MORE TASKS</promise>.
 
