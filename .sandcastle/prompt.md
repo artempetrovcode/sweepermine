@@ -2,9 +2,9 @@
 
 Here are a set of GitHub issues:
 
-!`gh issue list --state open --limit 200 --json number,title,body,comments,author --jq '[.[] | select(.author.login as $a | env.ISSUE_AUTHORS | split(",") | any(. == $a))]'`
+!`gh issue list --state open --limit 200 --json number,title,body,comments,author,labels --jq '[.[] | select(.author.login as $a | env.ISSUE_AUTHORS | split(",") | any(. == $a)) | select(any(.labels[]; .name == "needs-human") | not)]'`
 
-Only work on the issues listed above. Ignore any other issues in the repository.
+Only work on the issues listed above. Ignore any other issues in the repository. Issues labelled `needs-human` are left out on purpose because they need a person (for example a design review); never work on or close them.
 
 If all tasks are complete, output <promise>NO MORE TASKS</promise>.
 
