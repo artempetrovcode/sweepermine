@@ -6,6 +6,9 @@ import {
   getCellView,
   remainingMines,
   BEGINNER,
+  INTERMEDIATE,
+  EXPERT,
+  type Difficulty,
   type Game,
 } from "./game.js";
 
@@ -46,6 +49,30 @@ function render() {
   const title = document.createElement("h1");
   title.textContent = "Minesweeper";
   app.appendChild(title);
+
+  const difficulties: { name: string; value: Difficulty }[] = [
+    { name: "Beginner", value: BEGINNER },
+    { name: "Intermediate", value: INTERMEDIATE },
+    { name: "Expert", value: EXPERT },
+  ];
+
+  const difficultyBar = document.createElement("div");
+  difficultyBar.className = "difficulty-bar";
+  for (const d of difficulties) {
+    const btn = document.createElement("button");
+    btn.className = "difficulty-btn";
+    if (game.difficulty === d.value) btn.classList.add("selected");
+    btn.textContent = d.name;
+    btn.addEventListener("click", () => {
+      if (game.difficulty !== d.value) {
+        resetTimer();
+        game = createGame(d.value, random);
+        render();
+      }
+    });
+    difficultyBar.appendChild(btn);
+  }
+  app.appendChild(difficultyBar);
 
   const statusBar = document.createElement("div");
   statusBar.className = "status-bar";

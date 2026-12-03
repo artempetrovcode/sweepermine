@@ -100,6 +100,30 @@
       .count-8 {
         color: #808080;
       }
+      .difficulty-bar {
+        display: flex;
+        gap: 0.25rem;
+      }
+      .difficulty-btn {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        font-size: 0.875rem;
+        padding: 0.2rem 0.75rem;
+        cursor: pointer;
+        border: 2px outset #ddd;
+        background: #c0c0c0;
+        border-radius: 3px;
+      }
+      .difficulty-btn:hover {
+        background: #d0d0d0;
+      }
+      .difficulty-btn.selected {
+        border-style: inset;
+        background: #a0a0a0;
+        font-weight: bold;
+      }
       .status-bar {
         display: flex;
         align-items: center;
