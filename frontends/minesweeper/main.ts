@@ -2,6 +2,7 @@ import {
   createGame,
   openCell,
   toggleFlag,
+  chordCell,
   getCellView,
   remainingMines,
   BEGINNER,
@@ -94,7 +95,12 @@ function render() {
       }
 
       btn.addEventListener("click", () => {
-        game = openCell(game, r, c);
+        const view = getCellView(game, r, c);
+        if (view.kind === "open" && view.adjacentMines > 0) {
+          game = chordCell(game, r, c);
+        } else {
+          game = openCell(game, r, c);
+        }
         render();
       });
 

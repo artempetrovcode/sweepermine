@@ -629,6 +629,89 @@ describe("winning a game", () => {
   });
 });
 
+describe("chord", () => {
+  test("chord with matching flag count opens all unflagged neighbours", () => {
+    // 3x3, mine at (0,0):
+    //   M  1  0
+    //   1  1  0
+    //   0  0  0
+    const game = makeFixedGame([[0, 0]], 3, 3);
+    let state = openCell(game, 0, 1);
+    state = toggleFlag(state, 0, 0);
+    state = chordCell(state, 0, 1);
+    expect(state.cells[1][0].opened).toBe(true);
+    expect(state.cells[1][1].opened).toBe(true);
+    expect(state.cells[0][2].opened).toBe(true);
+    expect(state.cells[1][2].opened).toBe(true);
+    expect(state.cells[2][0].opened).toBe(true);
+    expect(state.cells[2][1].opened).toBe(true);
+    expect(state.cells[2][2].opened).toBe(true);
+  });
+
+  test("chord with mismatched flag count does nothing", () => {
+    const game = makeFixedGame([[0, 0]], 3, 3);
+    const state = openCell(game, 0, 1);
+    const result = chordCell(state, 0, 1);
+    expect(result).toBe(state);
+  });
+
+  test("chord with wrong flag opens a mine and loses", () => {
+    // 3x3, mines at (0,0) and (0,2):
+    //   M  2  M
+    //   1  2  1
+    //   0  0  0
+    const game = makeFixedGame(
+      [
+        [0, 0],
+        [0, 2],
+      ],
+      3,
+      3
+    );
+    let state = openCell(game, 0, 1);
+    state = toggleFlag(state, 0, 0);
+    state = toggleFlag(state, 1, 0);
+    state = chordCell(state, 0, 1);
+    expect(state.status).toBe("lost");
+    expect(getCellView(state, 0, 2)).toEqual({ kind: "mine-opened" });
+    expect(getCellView(state, 1, 0)).toEqual({ kind: "wrong-flag" });
+    expect(getCellView(state, 0, 0)).toEqual({ kind: "flagged" });
+  });
+
+  test("chord that opens the last safe cell wins", () => {
+    // 3x3, mines at (0,0) and (2,0):
+    //   M  1  0
+    //   2  2  0
+    //   M  1  0
+    const game = makeFixedGame(
+      [
+        [0, 0],
+        [2, 0],
+      ],
+      3,
+      3
+    );
+    let state = openCell(game, 0, 2);
+    state = toggleFlag(state, 0, 0);
+    state = toggleFlag(state, 2, 0);
+    state = chordCell(state, 1, 1);
+    expect(state.status).toBe("won");
+  });
+
+  test("chord on unopened cell does nothing", () => {
+    const game = makeFixedGame([[0, 0]], 3, 3);
+    const result = chordCell(game, 1, 1);
+    expect(result).toBe(game);
+  });
+
+  test("chord on cell with zero adjacent mines does nothing", () => {
+    const game = makeFixedGame([[0, 0]], 3, 3);
+    const state = openCell(game, 2, 2);
+    const result = chordCell(state, 2, 2);
+    expect(result).toBe(state);
+  });
+});
+
 describe("remainingMines", () => {
   test("starts at the mine count", () => {
     const game = createGame(BEGINNER, seededRandom(42));
