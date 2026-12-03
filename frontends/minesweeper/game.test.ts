@@ -134,40 +134,37 @@ describe("mine count per difficulty", () => {
   });
 });
 
-describe("adjacent mine counts", () => {
-  function makeFixedGame(
-    mines: [number, number][],
-    rows: number,
-    cols: number
-  ): Game {
-    const difficulty: Difficulty = { rows, cols, mines: mines.length };
-    // random that returns 0,1,2,... so mines go to candidates[0], candidates[1], ...
-    // But we need a specific layout, so we build manually
-    let game = createGame(difficulty, seededRandom(0));
-    const cells = game.cells.map((r) => r.map((c) => ({ ...c })));
-    for (const [r, c] of mines) {
-      cells[r][c] = { ...cells[r][c], mine: true };
-    }
-    // compute adjacentMines
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        let count = 0;
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            if (dr === 0 && dc === 0) continue;
-            const nr = r + dr;
-            const nc = c + dc;
-            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-              if (cells[nr][nc].mine) count++;
-            }
+function makeFixedGame(
+  mines: [number, number][],
+  rows: number,
+  cols: number
+): Game {
+  const difficulty: Difficulty = { rows, cols, mines: mines.length };
+  const game = createGame(difficulty, seededRandom(0));
+  const cells = game.cells.map((r) => r.map((c) => ({ ...c })));
+  for (const [r, c] of mines) {
+    cells[r][c] = { ...cells[r][c], mine: true };
+  }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      let count = 0;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+            if (cells[nr][nc].mine) count++;
           }
         }
-        cells[r][c] = { ...cells[r][c], adjacentMines: count };
       }
+      cells[r][c] = { ...cells[r][c], adjacentMines: count };
     }
-    return { ...game, cells, minesPlaced: true, status: "playing" };
   }
+  return { ...game, cells, minesPlaced: true, status: "playing" };
+}
 
+describe("adjacent mine counts", () => {
   test("counts are correct in the middle", () => {
     // 3x3 grid, mine at center
     const game = makeFixedGame([[1, 1]], 3, 3);
@@ -246,55 +243,95 @@ describe("opening cells", () => {
 });
 
 describe("flood open", () => {
-  test("opening a zero cell opens its neighbours", () => {
-    const game = createGame(BEGINNER, seededRandom(42));
-    const opened = openCell(game, 0, 0);
+  // 5x5 grid with mines at (1,1) and (3,3):
+  //   0: .  .  .  .  .      adj: 1  1  1  0  0
+  //   1: .  M  .  .  .           1  M  1  0  0
+  //   2: .  .  .  .  .           1  1  2  1  1
+  //   3: .  .  .  M  .           0  0  1  M  1
+  //   4: .  .  .  .  .           0  0  1  1  1
+  const fixedMines: [number, number][] = [
+    [1, 1],
+    [3, 3],
+  ];
 
-    // The first open cell and at least some neighbours should be open
-    expect(opened.cells[0][0].opened).toBe(true);
+  test("opening a zero cell floods through connected zeros and opens boundary numbered cells", () => {
+    const game = makeFixedGame(fixedMines, 5, 5);
+    const opened = openCell(game, 0, 4);
 
-    // Count how many cells are open - should be more than 1 if flood happened
-    let openCount = 0;
-    for (const row of opened.cells) {
-      for (const cell of row) {
-        if (cell.opened) openCount++;
-      }
-    }
-
-    // If the first cell has 0 adjacent mines, flood should have opened neighbours
-    if (opened.cells[0][0].adjacentMines === 0) {
-      expect(openCount).toBeGreaterThan(1);
+    const expectedOpen = [
+      [0, 2],
+      [0, 3],
+      [0, 4],
+      [1, 2],
+      [1, 3],
+      [1, 4],
+      [2, 2],
+      [2, 3],
+      [2, 4],
+    ];
+    for (const [r, c] of expectedOpen) {
+      expect(opened.cells[r][c].opened).toBe(true);
     }
   });
 
-  test("flood open spreads through zero cells and stops at numbered", () => {
-    // Use multiple seeds to find one where the first open triggers a flood
-    let foundFlood = false;
-    for (let seed = 0; seed < 100 && !foundFlood; seed++) {
-      const game = createGame(BEGINNER, seededRandom(seed));
-      const opened = openCell(game, 4, 4);
+  test("flood open stops at numbered cells — cells beyond the boundary stay closed", () => {
+    const game = makeFixedGame(fixedMines, 5, 5);
+    const opened = openCell(game, 0, 4);
 
-      if (opened.cells[4][4].adjacentMines === 0) {
-        foundFlood = true;
-        // All opened cells that are not the click target should either be
-        // reachable through zero cells or be numbered cells adjacent to a zero
-        let openCount = 0;
-        for (const row of opened.cells) {
-          for (const cell of row) {
-            if (cell.opened) openCount++;
-          }
-        }
-        expect(openCount).toBeGreaterThan(1);
-
-        // No mine should be opened
-        for (const row of opened.cells) {
-          for (const cell of row) {
-            if (cell.opened) expect(cell.mine).toBe(false);
-          }
-        }
-      }
+    const expectedClosed = [
+      [0, 0],
+      [0, 1],
+      [1, 0],
+      [2, 0],
+      [2, 1],
+      [3, 0],
+      [3, 1],
+      [3, 2],
+      [3, 4],
+      [4, 0],
+      [4, 1],
+      [4, 2],
+      [4, 3],
+      [4, 4],
+    ];
+    for (const [r, c] of expectedClosed) {
+      expect(opened.cells[r][c].opened).toBe(false);
     }
-    expect(foundFlood).toBe(true);
+  });
+
+  test("a second flood from the other side opens the remaining region", () => {
+    const game = makeFixedGame(fixedMines, 5, 5);
+    let state = openCell(game, 0, 4);
+    state = openCell(state, 4, 0);
+
+    const expectedOpen = [
+      [2, 0],
+      [2, 1],
+      [3, 0],
+      [3, 1],
+      [3, 2],
+      [4, 0],
+      [4, 1],
+      [4, 2],
+    ];
+    for (const [r, c] of expectedOpen) {
+      expect(state.cells[r][c].opened).toBe(true);
+    }
+
+    // Cells behind the numbered boundary around mine (3,3) stay closed
+    expect(state.cells[4][3].opened).toBe(false);
+    expect(state.cells[4][4].opened).toBe(false);
+    expect(state.cells[3][4].opened).toBe(false);
+  });
+
+  test("opening a numbered cell opens only that cell, no flood", () => {
+    const game = makeFixedGame(fixedMines, 5, 5);
+    const opened = openCell(game, 0, 0);
+
+    expect(opened.cells[0][0].opened).toBe(true);
+    expect(opened.cells[0][0].adjacentMines).toBe(1);
+    expect(opened.cells[0][1].opened).toBe(false);
+    expect(opened.cells[1][0].opened).toBe(false);
   });
 });
 
