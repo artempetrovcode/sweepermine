@@ -15,6 +15,31 @@ const random = (max: number) => Math.floor(Math.random() * max);
 
 let game: Game = createGame(BEGINNER, random);
 
+let timerSeconds = 0;
+let timerInterval: ReturnType<typeof setInterval> | null = null;
+
+function startTimer() {
+  if (timerInterval !== null) return;
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    const el = document.getElementById("timer");
+    if (el) el.textContent = `Time: ${timerSeconds}`;
+    if (timerSeconds >= 999) stopTimer();
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function resetTimer() {
+  stopTimer();
+  timerSeconds = 0;
+}
+
 function render() {
   app.innerHTML = "";
 
@@ -32,10 +57,16 @@ function render() {
   restartBtn.className = "restart-btn";
   restartBtn.textContent = "Restart";
   restartBtn.addEventListener("click", () => {
+    resetTimer();
     game = createGame(game.difficulty, random);
     render();
   });
   statusBar.appendChild(restartBtn);
+
+  const timer = document.createElement("span");
+  timer.id = "timer";
+  timer.textContent = `Time: ${timerSeconds}`;
+  statusBar.appendChild(timer);
 
   if (game.status === "lost") {
     const indicator = document.createElement("span");
@@ -95,11 +126,18 @@ function render() {
       }
 
       btn.addEventListener("click", () => {
+        const prevStatus = game.status;
         const view = getCellView(game, r, c);
         if (view.kind === "open" && view.adjacentMines > 0) {
           game = chordCell(game, r, c);
         } else {
           game = openCell(game, r, c);
+        }
+        if (prevStatus === "not-started" && game.status === "playing") {
+          startTimer();
+        }
+        if (game.status === "won" || game.status === "lost") {
+          stopTimer();
         }
         render();
       });
