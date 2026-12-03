@@ -428,6 +428,91 @@ describe("flags", () => {
   });
 });
 
+describe("losing a game", () => {
+  test("opening a mine sets status to lost", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const lost = openCell(game, 1, 1);
+    expect(lost.status).toBe("lost");
+  });
+
+  test("getCellView reports the opened mine as mine-opened", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const lost = openCell(game, 1, 1);
+    expect(getCellView(lost, 1, 1)).toEqual({ kind: "mine-opened" });
+  });
+
+  test("getCellView reports other unflagged mines as mine", () => {
+    const game = makeFixedGame(
+      [
+        [0, 0],
+        [1, 1],
+      ],
+      3,
+      3
+    );
+    const lost = openCell(game, 1, 1);
+    expect(getCellView(lost, 0, 0)).toEqual({ kind: "mine" });
+  });
+
+  test("getCellView reports wrong flags as wrong-flag", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const flagged = toggleFlag(game, 0, 0);
+    const lost = openCell(flagged, 1, 1);
+    expect(getCellView(lost, 0, 0)).toEqual({ kind: "wrong-flag" });
+  });
+
+  test("getCellView reports correct flags as flagged", () => {
+    const game = makeFixedGame(
+      [
+        [0, 0],
+        [1, 1],
+      ],
+      3,
+      3
+    );
+    const flagged = toggleFlag(game, 0, 0);
+    const lost = openCell(flagged, 1, 1);
+    expect(getCellView(lost, 0, 0)).toEqual({ kind: "flagged" });
+  });
+
+  test("getCellView reports opened cells normally on loss", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    let state = openCell(game, 0, 0);
+    state = openCell(state, 1, 1);
+    const view = getCellView(state, 0, 0);
+    expect(view.kind).toBe("open");
+  });
+
+  test("getCellView reports unopened non-mine cells as unopened on loss", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const lost = openCell(game, 1, 1);
+    expect(getCellView(lost, 2, 2)).toEqual({ kind: "unopened" });
+  });
+
+  test("open is ignored after a loss", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const lost = openCell(game, 1, 1);
+    const result = openCell(lost, 0, 0);
+    expect(result).toBe(lost);
+  });
+
+  test("flag is ignored after a loss", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    const lost = openCell(game, 1, 1);
+    const result = toggleFlag(lost, 0, 0);
+    expect(result).toBe(lost);
+  });
+
+  test("chord is ignored after a loss", () => {
+    const game = makeFixedGame([[1, 1]], 3, 3);
+    let state = openCell(game, 0, 0);
+    state = openCell(state, 1, 1);
+    expect(state.status).toBe("lost");
+    const result = chordCell(state, 0, 0);
+    expect(result).toBe(state);
+  });
+});
+
 describe("remainingMines", () => {
   test("starts at the mine count", () => {
     const game = createGame(BEGINNER, seededRandom(42));

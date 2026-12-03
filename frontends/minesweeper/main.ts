@@ -26,6 +26,12 @@ function render() {
   const mineCounter = document.createElement("span");
   mineCounter.textContent = `Mines: ${remainingMines(game)}`;
   statusBar.appendChild(mineCounter);
+  if (game.status === "lost") {
+    const indicator = document.createElement("span");
+    indicator.className = "status-indicator lost";
+    indicator.textContent = "Game Over";
+    statusBar.appendChild(indicator);
+  }
   app.appendChild(statusBar);
 
   const board = document.createElement("div");
