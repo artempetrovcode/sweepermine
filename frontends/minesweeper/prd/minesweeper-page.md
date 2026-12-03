@@ -2,22 +2,22 @@
 
 ## Problem Statement
 
-sweepermine is an Express server whose only route returns the text "home", so there is nothing to play. A visitor who wants a quick game of Minesweeper in the browser has no page to go to.
+sweepermine hosts small static frontends on GitHub Pages, but none of them is a game. A visitor who wants a quick game of Minesweeper in the browser has no page to go to.
 
 ## Solution
 
-Add a Minesweeper page at `/minesweeper`, linked from the home page. A visitor picks a **Difficulty** (Beginner, Intermediate or Expert) and plays a classic single-player **Game** in the browser with the mouse:
+Add a `minesweeper` frontend at `frontends/minesweeper/`, served at `https://artempetrovcode.github.io/sweepermine/minesweeper/` and listed on the generated frontends index. A visitor picks a **Difficulty** (Beginner, Intermediate or Expert) and plays a classic single-player **Game** in the browser with the mouse:
 
 - Left-click **Opens** a **Cell**.
 - Right-click toggles a **Flag**.
 - Left-clicking a numbered open **Cell** **Chords** it.
 
-The first **Open** is always safe. A mine counter, a timer and a restart button sit above the **Board**. Winning flags every remaining **Mine**. Losing shows every **Mine** and marks wrong **Flags**. Vocabulary follows `GLOSSARY.md`.
+The first **Open** is always safe. A mine counter, a timer and a restart button sit above the **Board**. Winning flags every remaining **Mine**. Losing shows every **Mine** and marks wrong **Flags**. Vocabulary follows `../GLOSSARY.md`.
 
 ## User Stories
 
-1. As a visitor, I want to reach the game at `/minesweeper`, so that I can bookmark and share it.
-2. As a visitor on the home page, I want a link to the Minesweeper page, so that I can find the game.
+1. As a visitor, I want to reach the game at its own URL (`/sweepermine/minesweeper/`), so that I can bookmark and share it.
+2. As a visitor on the frontends index, I want a link to the Minesweeper app, so that I can find the game.
 3. As a player, I want a new **Game** to start on Beginner when the page loads, so that I can play straight away.
 4. As a player, I want to choose Beginner (9×9, 10 **Mines**), so that I can play a short, easy **Game**.
 5. As a player, I want to choose Intermediate (16×16, 40 **Mines**), so that I can play a medium challenge.
@@ -56,10 +56,10 @@ The first **Open** is always safe. A mine counter, a timer and a restart button 
 38. As a player, I want unopened, open and **Flagged** **Cells** to look clearly different, so that I can read the **Board** quickly.
 39. As a player, I want each **Adjacent mine count** in its own colour, so that I can tell the numbers apart quickly.
 40. As a player on Expert, I want the whole 30×16 **Board** to fit a normal desktop window, so that I don't have to scroll while playing.
-41. As a developer, I want the rules in a pure module with no DOM code, so that I can unit-test them and later run them on the server.
+41. As a developer, I want the rules in a pure module with no DOM code, so that I can unit-test them without a browser.
 42. As a developer, I want the game module to take a random-number source as a parameter, so that tests can place **Mines** predictably.
-43. As a developer, I want the browser code to be TypeScript that `pnpm run typecheck` checks, so that browser bugs are caught the same way as server bugs.
-44. As a developer, I want `pnpm dev` and `pnpm start` to serve the page without a separate build step, so that the existing workflow stays the same.
+43. As a developer, I want the app to be TypeScript that `pnpm run typecheck` checks, so that bugs are caught the same way as in the other frontends.
+44. As a developer, I want the app to work with the existing frontends workflow (`pnpm run dev`, `pnpm run build`, the GitHub Pages deploy) with no extra setup, so that it ships like any other frontend.
 
 ## Implementation Decisions
 
@@ -72,14 +72,16 @@ The first **Open** is always safe. A mine counter, a timer and a restart button 
 - **Flood open:** opening a zero **Cell** spreads through its neighbours (iteratively, so large areas don't overflow the stack), stops at numbered **Cells**, and never opens **Flagged** **Cells**.
 - **Win/loss:** a win happens the moment every non-**Mine** **Cell** is open, and the remaining **Mines** are then **Flagged** automatically. A loss happens when a **Mine** is opened, either directly or through a **Chord**.
 - **Timer:** handled in the UI layer, not the engine. It starts on the transition from not started to playing, stops on a win or loss, and stops at 999 seconds.
-- **Client UI module (new):** plain DOM code with no framework. It renders the **Board** as a CSS grid of buttons, the **Difficulty** selector, the mine counter, the timer, the restart button and a win/loss indicator. It redraws from the engine state after each action and blocks the context menu on the **Board**. Mouse only: left-click opens or chords, right-click flags.
+- **UI module (new, `main.ts`):** plain DOM code with no framework. It renders the **Board** as a CSS grid of buttons, the **Difficulty** selector, the mine counter, the timer, the restart button and a win/loss indicator. It redraws from the engine state after each action and blocks the context menu on the **Board**. Mouse only: left-click opens or chords, right-click flags.
 - **Visual style:** original, plain CSS with Unicode/emoji symbols for **Mines** and **Flags** and no image assets. It deliberately does not imitate the classic Windows Minesweeper look.
-- **Server changes:**
-  - `createApp` adds `GET /minesweeper`, which returns the HTML page, and a route that serves the bundled client JS.
-  - The home route gets a link to `/minesweeper`.
-- **Client bundling:** esbuild is added as a dependency. When the app starts, it bundles the client entry (which imports the game engine) into memory and serves it. This keeps `pnpm dev` (tsx watch) and `pnpm start` working without a separate build script.
-- **TypeScript config:** `"DOM"` is added to `lib` so a single `tsconfig` type-checks both server and browser code.
-- **No persistence and no game API:** all **Game** state lives in the browser tab, and a page reload starts a new **Game**.
+- **App layout:** follows `frontends/CLAUDE.md`:
+  - `frontends/minesweeper/index.html` is the entry; it loads `./main.ts`, which imports the engine (e.g. `./game.ts`). Styles live in the HTML or a sibling CSS file.
+  - All paths stay relative so the app works under `/sweepermine/`.
+  - Vite discovers the app automatically, so `vite.config.ts`, the build and the deploy workflow need no changes, and the generated frontends index links to it.
+- **No server changes:** the Express server (`src/`) is not touched.
+- **TypeScript config:** no change; `tsconfig.json` already includes `DOM` and type-checks `frontends/**/*.ts`.
+- **Test config:** `vitest.config.ts` currently only includes `src/**/*.test.ts`. It gets `frontends/**/*.test.ts` added so the engine tests, which sit next to the engine, run with `pnpm run test`.
+- **No persistence and no backend:** all **Game** state lives in the browser tab, and a page reload starts a new **Game**.
 
 ## Testing Decisions
 
@@ -96,12 +98,11 @@ The first **Open** is always safe. A mine counter, a timer and a restart button 
   - On a loss: the opened **Mine**, all other **Mines** and wrong **Flags** are reported.
   - All actions are ignored after a win or loss.
   - The remaining-mine count goes negative.
-- **Server (supertest):** `GET /minesweeper` returns 200 with HTML, the client bundle route returns 200 JavaScript, and the home page links to `/minesweeper`. These follow the pattern of the existing supertest test of `createApp`.
-- **Not tested automatically:** DOM rendering and the timer. These are checked by hand in the browser for v1.
+- **Not tested automatically:** DOM rendering, the timer and the built page. These are checked by hand in the browser for v1.
 
 ## Out of Scope
 
-- Server-side game logic and preventing cheating
+- Any backend: server-side game logic, preventing cheating, Express routes
 - Saving best times, statistics or games to resume after a reload
 - Custom **Board** sizes or **Mine** counts
 - "?" question marks
@@ -113,5 +114,5 @@ The first **Open** is always safe. A mine counter, a timer and a restart button 
 
 ## Further Notes
 
-- The domain vocabulary (**Game**, **Difficulty**, **Board**, **Cell**, **Mine**, **Adjacent mine count**, **Open**, **Flag**, **Chord**) is defined in `GLOSSARY.md`, and code names should follow it. Use "open" rather than "reveal", and "mine" rather than "bomb".
-- Keeping the engine pure leaves room to move it to the server later without rewriting the rules.
+- The domain vocabulary (**Game**, **Difficulty**, **Board**, **Cell**, **Mine**, **Adjacent mine count**, **Open**, **Flag**, **Chord**) is defined in `frontends/minesweeper/GLOSSARY.md`, and code names should follow it. Use "open" rather than "reveal", and "mine" rather than "bomb".
+- Keeping the engine pure keeps it easy to test and leaves room to reuse it elsewhere later without rewriting the rules.
