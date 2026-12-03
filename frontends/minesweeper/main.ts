@@ -26,6 +26,16 @@ function render() {
   const mineCounter = document.createElement("span");
   mineCounter.textContent = `Mines: ${remainingMines(game)}`;
   statusBar.appendChild(mineCounter);
+
+  const restartBtn = document.createElement("button");
+  restartBtn.className = "restart-btn";
+  restartBtn.textContent = "Restart";
+  restartBtn.addEventListener("click", () => {
+    game = createGame(game.difficulty, random);
+    render();
+  });
+  statusBar.appendChild(restartBtn);
+
   if (game.status === "lost") {
     const indicator = document.createElement("span");
     indicator.className = "status-indicator lost";
