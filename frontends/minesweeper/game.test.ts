@@ -513,6 +513,122 @@ describe("losing a game", () => {
   });
 });
 
+describe("winning a game", () => {
+  test("opening the last safe cell sets status to won", () => {
+    // 3x3 grid with mine at (2,2), open all safe cells
+    const game = makeFixedGame([[2, 2]], 3, 3);
+    let state = game;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (r === 2 && c === 2) continue;
+        state = openCell(state, r, c);
+      }
+    }
+    expect(state.status).toBe("won");
+  });
+
+  test("on a win every mine is flagged automatically", () => {
+    const game = makeFixedGame(
+      [
+        [0, 0],
+        [2, 2],
+      ],
+      3,
+      3
+    );
+    let state = game;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if ((r === 0 && c === 0) || (r === 2 && c === 2)) continue;
+        state = openCell(state, r, c);
+      }
+    }
+    expect(state.status).toBe("won");
+    expect(state.cells[0][0].flagged).toBe(true);
+    expect(state.cells[2][2].flagged).toBe(true);
+  });
+
+  test("on a win the mine counter reads 0", () => {
+    const game = makeFixedGame([[2, 2]], 3, 3);
+    let state = game;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (r === 2 && c === 2) continue;
+        state = openCell(state, r, c);
+      }
+    }
+    expect(state.status).toBe("won");
+    expect(remainingMines(state)).toBe(0);
+  });
+
+  test("manually-flagged mine is still flagged after win", () => {
+    const game = makeFixedGame([[2, 2]], 3, 3);
+    let state = openCell(game, 0, 0);
+    state = toggleFlag(state, 2, 2);
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (r === 2 && c === 2) continue;
+        state = openCell(state, r, c);
+      }
+    }
+    expect(state.status).toBe("won");
+    expect(state.cells[2][2].flagged).toBe(true);
+  });
+
+  test("open is ignored after a win", () => {
+    const game = makeFixedGame([[2, 2]], 3, 3);
+    let state = game;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (r === 2 && c === 2) continue;
+        state = openCell(state, r, c);
+      }
+    }
+    expect(state.status).toBe("won");
+    const result = openCell(state, 2, 2);
+    expect(result).toBe(state);
+  });
+
+  test("flag is ignored after a win", () => {
+    const game = makeFixedGame([[2, 2]], 3, 3);
+    let state = game;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (r === 2 && c === 2) continue;
+        state = openCell(state, r, c);
+      }
+    }
+    expect(state.status).toBe("won");
+    const result = toggleFlag(state, 2, 2);
+    expect(result).toBe(state);
+  });
+
+  test("chord is ignored after a win", () => {
+    const game = makeFixedGame([[2, 2]], 3, 3);
+    let state = game;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (r === 2 && c === 2) continue;
+        state = openCell(state, r, c);
+      }
+    }
+    expect(state.status).toBe("won");
+    const result = chordCell(state, 1, 1);
+    expect(result).toBe(state);
+  });
+
+  test("flood open that opens the last safe cell wins the game", () => {
+    // 3x3 grid, mine at (0,0). Open cells around it, then flood from far corner.
+    const game = makeFixedGame([[0, 0]], 3, 3);
+    let state = openCell(game, 1, 0);
+    state = openCell(state, 0, 1);
+    // Now open (2,2) which is a zero — flood should open all remaining safe cells
+    state = openCell(state, 2, 2);
+    expect(state.status).toBe("won");
+    expect(state.cells[0][0].flagged).toBe(true);
+  });
+});
+
 describe("remainingMines", () => {
   test("starts at the mine count", () => {
     const game = createGame(BEGINNER, seededRandom(42));

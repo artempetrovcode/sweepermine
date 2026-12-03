@@ -32,6 +32,12 @@ function render() {
     indicator.textContent = "Game Over";
     statusBar.appendChild(indicator);
   }
+  if (game.status === "won") {
+    const indicator = document.createElement("span");
+    indicator.className = "status-indicator won";
+    indicator.textContent = "You Win!";
+    statusBar.appendChild(indicator);
+  }
   app.appendChild(statusBar);
 
   const board = document.createElement("div");
